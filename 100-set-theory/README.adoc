@@ -1,0 +1,201 @@
+= Set Theory
+
+:icons: font
+
+== Goal
+
+We implement the basics of set theory in Java.
+At the centre is a generic record `Set<T>` that behaves a little like a stream:
+
+* *Operations* (`union`, `intersect`, `difference`) combine two sets and always return a *new* `Set<T>`.
+  The original sets are never changed.
+* *Terminal functions* (`print`, `powerSet`, `isSubset`) end the chain and produce a result
+  (output on the console, a `String`, a `boolean`).
+
+Every set remembers how it was created.
+Internally, it keeps a history (a `Stack`) of the sets and operations that led to it:
+the first set, the operation, the second set, the next operation, and so on.
+This is what allows `print()` to show the whole calculation, not just the result.
+
+[source,java]
+----
+Set.of(1, 2, 3)
+    .union(Set.of(3, 4))
+    .intersect(Set.of(1, 4))
+    .print();
+----
+
+Output:
+
+----
+{1,2,3}∪{3,4}∩{1,4}={1,4}
+----
+
+NOTE: Our class is called `Set`, just like `java.util.Set`.
+Do not import `java.util.Set` in the same file, or the names will clash.
+
+== Creating a Set
+
+=== `static <T> Set<T> of(T... elements)`
+
+The only way to create a set, similar to `List.of(...)` or `java.util.Set.of(...)`.
+There is no public constructor.
+
+Mathematically, we write a set by listing its elements in curly braces:
+
+[.text-center]
+A = {a~1~, a~2~, ..., a~n~}
+
+[source,java]
+----
+Set<Integer> a = Set.of(1, 2, 3);  // A = {1, 2, 3}
+Set<String>  e = Set.of();         // ∅ = {}  (empty set)
+----
+
+A set contains every element only *once*: {1, 1, 2} = {1, 2}.
+So `Set.of(1, 1, 2)` is the same set as `Set.of(1, 2)`.
+
+== Operations
+
+Operations take a second set, return a new `Set<T>` and add themselves to its history.
+
+=== `Set<T> union(Set<T> other)`
+
+The *union* contains all elements that are in A *or* in B (or in both).
+
+[.text-center]
+A ∪ B = { x | x ∈ A ∨ x ∈ B }
+
+[source,java]
+----
+Set.of(1, 2, 3).union(Set.of(3, 4)).print();
+// {1,2,3}∪{3,4}={1,2,3,4}
+----
+
+Symbol in `print()`: `u`
+
+=== `Set<T> intersect(Set<T> other)`
+
+The *intersection* contains all elements that are in A *and* in B.
+
+[.text-center]
+A ∩ B = { x | x ∈ A ∧ x ∈ B }
+
+[source,java]
+----
+Set.of(1, 2, 3).intersect(Set.of(2, 3, 4)).print();
+// {1,2,3}∩{2,3,4}={2,3}
+----
+
+Symbol in `print()`: `n`
+
+=== `Set<T> difference(Set<T> other)`
+
+The *difference* contains all elements that are in A but *not* in B.
+
+[.text-center]
+A \ B = { x | x ∈ A ∧ x ∉ B }
+
+[source,java]
+----
+Set.of(1, 2, 3).difference(Set.of(2, 4)).print();
+// {1,2,3}\{2,4}={1,3}
+----
+
+Symbol in `print()`: `+\+`
+
+NOTE: Unlike union and intersection, the difference is *not* commutative:
+A \ B is in general not the same as B \ A.
+
+=== Chaining operations
+
+Operations are applied from left to right, one after the other, just like stream operations:
+
+[source,java]
+----
+Set.of(1, 2, 3).union(Set.of(3, 4)).intersect(Set.of(1, 4)).print();
+----
+
+means
+
+[.text-center]
+(A ∪ B) ∩ C = ({1, 2, 3} ∪ {3, 4}) ∩ {1, 4} = {1, 2, 3, 4} ∩ {1, 4} = {1, 4}
+
+== Terminal Functions
+
+Terminal functions end the chain. They do not return a `Set`.
+
+=== `void print()`
+
+Prints the mathematical representation of the whole calculation to the console:
+every set in the history, the symbols of the operations in between, and the final result after `=`.
+
+[source,java]
+----
+Set.of(1, 2, 3).union(Set.of(3, 4)).intersect(Set.of(1, 4)).print();
+// {1,2,3}∪{3,4}∩{1,4}={1,4}
+
+Set.of(1, 2).print();
+// {1,2}
+----
+
+|===
+| Math | `print()`
+
+| ∪ | `∪`
+| ∩ | `∩`
+| \ | `+\+`
+| ∅ | `{}`
+|===
+
+=== `String powerSet()`
+
+The *power set* 𝒫(A) is the set of *all subsets* of A, including the empty set ∅ and A itself.
+
+[.text-center]
+𝒫(A) = { S | S ⊆ A }
+
+A set with n elements has 2^n^ subsets: |𝒫(A)| = 2^|A|^
+
+Returns a `String` describing the power set.
+
+[source,java]
+----
+Set.of(1, 2).powerSet();
+// "P({1,2})={{},{1},{2},{1,2}}"
+
+Set.of(1, 2, 3).powerSet();
+// "P({1,2,3})={{},{1},{2},{3},{1,2},{1,3},{2,3},{1,2,3}}"
+----
+
+=== `boolean isSubset(Set<T> other)`
+
+A is a *subset* of B if every element of A is also an element of B.
+
+[.text-center]
+A ⊆ B ⇔ ∀x (x ∈ A ⇒ x ∈ B)
+
+`a.isSubset(b)` returns `true` if A ⊆ B.
+
+[source,java]
+----
+Set.of(1, 2).isSubset(Set.of(1, 2, 3));  // true   {1,2} ⊆ {1,2,3}
+Set.of(1, 4).isSubset(Set.of(1, 2, 3));  // false  4 ∉ {1,2,3}
+Set.of().isSubset(Set.of(1, 2, 3));      // true   ∅ ⊆ A for every set A
+Set.of(1, 2).isSubset(Set.of(1, 2));     // true   A ⊆ A for every set A
+----
+
+== Overview
+
+[cols="2,2,1,3"]
+|===
+| Method | Math | Kind | Returns
+
+| `Set.of(a1, ..., an)` | {a~1~, ..., a~n~} | factory | new `Set<T>`
+| `a.union(b)` | A ∪ B | operation | new `Set<T>`
+| `a.intersect(b)` | A ∩ B | operation | new `Set<T>`
+| `a.difference(b)` | A \ B | operation | new `Set<T>`
+| `a.print()` | | terminal | console output
+| `a.powerSet()` | 𝒫(A) | terminal | `String`
+| `a.isSubset(b)` | A ⊆ B | terminal | `boolean`
+|===
