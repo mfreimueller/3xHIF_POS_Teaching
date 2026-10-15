@@ -1,0 +1,34 @@
+[
+ {
+  "id": 1,
+  "name": {
+   "firstname": "Richard",
+   "lastname": "Stallman"
+  },
+  "occupation": ["Programmer", "Activist"]
+ },
+ {
+  "id": 2,
+  "name": {
+   "firstname": "Immanuel",
+   "lastname": "Kant"
+  },
+  "occupation": ["Philosopher"]
+ },
+ {
+  "id": 3,
+  "name": {
+   "firstname": "Joachim",
+   "lastname": "Grüneis"
+  },
+  "occupation": ["Programmer", "Teacher"]
+ },
+ {
+  "id": 4,
+  "name": {
+   "firstname": "Frida",
+   "lastname": "Kahlo"
+  },
+  "occupation": ["Artist"]
+ }
+]
