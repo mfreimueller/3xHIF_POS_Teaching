@@ -1,0 +1,137 @@
+= Space Mission — 1st POS Mock-Exam
+
+:icons: font
+
+== The scenario
+
+You work at ESA, on an application that plans and manages space missions. In your team, your job is
+to write the *service layer*: the business logic that answers questions about the missions. Other parts
+of the application are concerned with storing and presenting the data.
+
+The service has only *one* method, but it follows a set of business rules. Read the rules carefully
+before you start coding. Think about which cases the rules produce and prove with your tests that your
+implementation handles them.
+
+== The domain model
+
+This is the complete class diagram of the application.
+
+image::docs/puml/space-mission-classes.svg[Class diagram of the Space Mission application,500]
+
+== The `MissionService`
+
+Implement a `MissionService` as follows (pseudocode):
+
+[source]
+----
+class MissionService {
+  ## The missions are handed to the service once, in the constructor.
+  MissionService(List<Mission> missions)
+
+  ## The astronauts that have flown with the most different colleagues
+  ??? findBestConnectedAstronauts(int n)
+}
+----
+
+== Your tasks
+
+=== 1. Implement `findBestConnectedAstronauts`
+
+NOTE: The method name and the parameter are fixed (the provided test relies on them). The return type
+is up to you (see below). How you structure the code inside the service, e.g., with private helper
+methods, is up to you as well.
+
+IMPORTANT: The service must *never* change the list passed to the constructor, nor
+any of the missions in it.
+
+Mission control puts together the crews for new missions. Astronauts who have already flown with many
+different colleagues usually fit into a new team quickly. The crew planners want to know who these
+astronauts are. Before they decide, they ask the colleagues for a reference, so a list of names is not
+enough: for every astronaut, the planners need to see *who their colleagues are* and *on which missions*
+they flew together.
+
+==== The rules
+
+* Only missions that have *launched* are considered. Missions that are still in `PLANNING` are ignored.
+* Two astronauts are *colleagues* if both are part of the crew of the same launched mission. Their
+roles don't matter.
+* An astronaut can hold more than one role in the same crew. Nobody is their own colleague.
+* For each astronaut, count their *different* colleagues. A colleague counts only *once*, no matter on
+how many missions they flew together.
+* Astronauts without any colleague are not part of the result.
+* The result contains the `n` astronauts with the most colleagues, most first.
+* If two or more astronauts have the same number of colleagues, they are sorted by name in alphabetical order.
+* If there are fewer than `n` astronauts, all of them are returned.
+* A negative `n` throws an `IllegalArgumentException`.
+
+==== The result
+
+Design the result yourself. It must tell the crew planners, for each of the astronauts found:
+
+* the *name* of the astronaut,
+* their *colleagues* (the name is enough), in alphabetical order,
+* and for each colleague the *codes of the missions* they flew together, in the order in which the
+missions appear in the list.
+
+Choose types that fit this information well. The result has to be easy to use for the crew planners and
+easy to check in a test. Think about what you would want to receive if you had to work with this result.
+
+Split your solution into small private helper methods with meaningful names: the method
+`findBestConnectedAstronauts` itself should read like a summary of the rules. Besides correctness,
+the *quality of your code* and *your data structure* are graded. Use *comments* to explain
+your ideas and concepts.
+
+=== 2. Test `findBestConnectedAstronauts`
+
+Prove with unit tests that your implementation follows *every* rule. A worked example is already part of
+`MissionServiceTest`: look at how it is structured and write your tests in the same style.
+
+*Quality counts, not quantity:* each test proves *one* rule, and its name says which one. A few
+well-chosen tests that together cover all rules are worth more than many tests that check the same thing.
+The provided data does not cover every case. Build your own missions where you need them.
+
+== The data
+
+To make life easier for you, `MissionServiceTest` already creates these missions in its `setUp` method.
+You can use them for your tests, and you can (and should) build your own missions for the cases that
+this data does not cover.
+
+[cols="<,<,<,>,<"]
+|===
+|code |destination |status |travel time (days) |crew (role, experience years)
+
+|JUPI |Jupiter |`TRAVELING` |500 |Neil Down (`COMMANDER`, 8), Story Teller (`PILOT`, 2), Buzz Lightyear (`ENGINEER`, 12)
+|SUNS |Sun |`FAILED` |1500 |Frank Enstein (`COMMANDER`, 4), Cy Nara (`SCIENTIST`, 6), Buzz Lightyear (`PILOT`, 12)
+|ALPH |Alpha Centauri |`PLANNING` |3000 |Marsha Mellow (`COMMANDER`, 5), Chip Munk (`PILOT`, 1), Dave Bowman (`SCIENTIST`, 9)
+|ANDR |Andromeda Galaxy |`COMPLETED` |100000 |Joy Rider (`COMMANDER`, 15), Joy Rider (`PILOT`, 15)
+|MARS |Mars |`PLANNING` |210 |Buzz Lightyear (`COMMANDER`, 12), Marsha Mellow (`COMMANDER`, 5), Chip Munk (`ENGINEER`, 1)
+|MOON |Moon |`COMPLETED` |3 |Neil Down (`COMMANDER`, 8), Buzz Lightyear (`PILOT`, 12)
+|EURO |Europa |`TRAVELING` |900 |Dave Bowman (`COMMANDER`, 9), Cy Nara (`SCIENTIST`, 6), Neil Down (`PILOT`, 8), Story Teller (`ENGINEER`, 2)
+|TITN |Titan |`PLANNING` |400 |Story Teller (`COMMANDER`, 2), Chip Munk (`PILOT`, 1)
+|VEGA |Vega |`PLANNING` |12000 |_nobody yet_
+|===
+
+.Some results to check your understanding
+[cols="<,<"]
+|===
+|call |result
+
+|`findBestConnectedAstronauts(3)`
+a|. Cy Nara: Buzz Lightyear (SUNS), Dave Bowman (EURO), Frank Enstein (SUNS), Neil Down (EURO), Story Teller (EURO)
+. Buzz Lightyear: Cy Nara (SUNS), Frank Enstein (SUNS), Neil Down (JUPI, MOON), Story Teller (JUPI)
+. Neil Down: Buzz Lightyear (JUPI, MOON), Cy Nara (EURO), Dave Bowman (EURO), Story Teller (JUPI, EURO)
+
+|`findBestConnectedAstronauts(0)`
+|an empty result
+|===
+
+The other results are for you to work out.
+
+---
+
+*Total points: 100*
+
+WARNING: A program that doesn't compile cannot receive *a higher grade than a 4*.
+
+NOTE: Where the rules leave something open, any reasonable decision is fine, as long as it is
+implemented consistently *and a test proves it*.

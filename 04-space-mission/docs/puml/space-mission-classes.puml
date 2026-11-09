@@ -1,0 +1,58 @@
+@startuml space-mission-classes
+title Space Mission - Class Diagram
+
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultTextAlignment left
+
+package "pos" #F1EFE8 {
+
+  record Mission <<given>> {
+    code : String
+    destination : String
+    status : Status
+    travelTime : long
+    crew : List<Astronaut>
+  }
+
+  record Astronaut <<given>> {
+    name : String
+    role : Role
+    experienceYears : int
+  }
+
+  enum Status {
+    PLANNING
+    TRAVELING
+    COMPLETED
+    FAILED
+  }
+
+  enum Role {
+    COMMANDER
+    PILOT
+    ENGINEER
+    SCIENTIST
+  }
+
+  class MissionService {
+    - missions : List<Mission>
+    + MissionService(missions : List<Mission>)
+
+    + findBestConnectedAstronauts(n : int) : ?
+  }
+
+  Mission --> Status : status
+  Mission "1" o-- "0..*" Astronaut : crew
+  Astronaut --> Role : role
+  MissionService "1" o-- "0..*" Mission : missions
+}
+
+legend left
+  |<#F1EFE8>| **pos** - the classes of the application |
+  |  | ''<<given>>'' = already written for you |
+  |  | Status, Role, MissionService and the result of findBestConnectedAstronauts are written by you |
+end legend
+
+@enduml
