@@ -1,0 +1,16 @@
+= 05 Streams: reduce, groupingBy, partitioningBy
+
+Live-coding module for the slides _04 Streams Intermediate_ (reduce) and _05 Stream Collectors_.
+
+The domain is the current season of a few Viennese theatres (`Production`, `Genre`). All work happens in
+`TheatreService`: every method contains comments that describe the pipeline we build.
+
+. `reduce`: `totalTicketsSold`, `bestseller`
+. `toMap`: `ticketsByTitle`, `ticketsPerTheatreWithToMap` (with merge function)
+. `groupingBy`: `productionsByTheatre`, `productionsByGenre`
+. `groupingBy` + downstream: `productionCountPerTheatre`, `ticketsPerTheatre`, `averageDurationPerGenre`, `titlesPerTheatre`, `bestsellerPerTheatre`
+. `partitioningBy`: `partitionByLength`
+. `partitioningBy` + downstream: `countHits`, `ticketsByLength`, `titlesByLength`
+
+`TheatreServiceTest` contains one small test per method (plus a few edge cases). Run them with
+`./gradlew :05-streams-collectors:test`.
