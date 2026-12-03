@@ -3,8 +3,10 @@ package at.spengergasse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -149,6 +151,40 @@ class TheatreServiceTest {
         assertThat(result.get("Burgtheater")).map(Production::title).contains("Hamlet");
         assertThat(result.get("Volksoper")).map(Production::title).contains("Die Zauberflöte");
         assertThat(result.get("Josefstadt")).map(Production::title).contains("Cabaret");
+    }
+
+    @Test
+    void longestAndShortestProductionsPerTheatreFindsTheDurationRangeOfEachTheatre() {
+        // Burgtheater: 180, 95, 150   Volksoper: 165, 170   Josefstadt: 110, 140, 90
+        assertThat(service.longestAndShortestProductionsPerTheatre())
+                .containsExactlyInAnyOrderEntriesOf(Map.of(
+                        "Burgtheater", new DurationRange(95, 180),
+                        "Volksoper", new DurationRange(165, 170),
+                        "Josefstadt", new DurationRange(90, 140)));
+    }
+
+    @Test
+    void longestAndShortestProductionsPerTheatreWithOneProductionHasTheSameMinAndMax() {
+        var oneProduction = new TheatreService(List.of(
+                new Production("Woyzeck", "Josefstadt", Genre.DRAMA, 90, 400)));
+
+        DurationRange range = oneProduction.longestAndShortestProductionsPerTheatre().get("Josefstadt");
+
+        assertThat(range).isEqualTo(new DurationRange(90, 90));
+        assertThat(range.spanMinutes()).isZero();
+    }
+
+    @Test
+    void summarizingIntGivesAllStatisticsOfATheatreAtOnce() {
+        // what summarizingInt computes BEFORE collectingAndThen keeps only min and max
+        IntSummaryStatistics burgtheater = List.of(180, 95, 150).stream()
+                .collect(Collectors.summarizingInt(Integer::intValue));
+
+        assertThat(burgtheater.getCount()).isEqualTo(3);
+        assertThat(burgtheater.getSum()).isEqualTo(425);
+        assertThat(burgtheater.getMin()).isEqualTo(95);
+        assertThat(burgtheater.getMax()).isEqualTo(180);
+        assertThat(burgtheater.getAverage()).isCloseTo(141.67, within(0.01));
     }
 
     // ---------------------------------------------------------------- partitioningBy

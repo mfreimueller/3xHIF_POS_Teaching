@@ -8,7 +8,8 @@ The domain is the current season of a few Viennese theatres (`Production`, `Genr
 . `reduce`: `totalTicketsSold`, `bestseller`
 . `toMap`: `ticketsByTitle`, `ticketsPerTheatreWithToMap` (with merge function)
 . `groupingBy`: `productionsByTheatre`, `productionsByGenre`
-. `groupingBy` + downstream: `productionCountPerTheatre`, `ticketsPerTheatre`, `averageDurationPerGenre`, `titlesPerTheatre`, `bestsellerPerTheatre`
+. `groupingBy` + downstream: `productionCountPerTheatre`, `ticketsPerTheatre`, `averageDurationPerGenre`, `titlesPerTheatre`, `bestsellerPerTheatre`,
+  `longestAndShortestProductionsPerTheatre` (`summarizingInt` + `collectingAndThen`, result: `DurationRange`)
 . `partitioningBy`: `partitionByLength`
 . `partitioningBy` + downstream: `countHits`, `ticketsByLength`, `titlesByLength`
 

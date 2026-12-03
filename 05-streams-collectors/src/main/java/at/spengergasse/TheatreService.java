@@ -1,8 +1,10 @@
 package at.spengergasse;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Answers questions about the productions of this theatre season.
@@ -23,7 +25,10 @@ public class TheatreService {
      * How many tickets were sold in the whole season?
      */
     public int totalTicketsSold() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .map(Production::ticketsSold)
+//                .reduce(0, (acc, val) -> acc + val);
+                .reduce(0, Integer::sum);
     }
 
     /**
@@ -31,7 +36,8 @@ public class TheatreService {
      * Empty Optional if there are no productions.
      */
     public Optional<Production> bestseller() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .reduce((cur, next) -> (cur.ticketsSold() > next.ticketsSold()) ? cur : next);
     }
 
     // =====================================================================
@@ -43,14 +49,19 @@ public class TheatreService {
      * e.g. {Hamlet=1200, Der Talisman=800, Woyzeck=400, ...}
      */
     public Map<String, Integer> ticketsByTitle() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.toMap(Production::title, Production::ticketsSold));
     }
 
     /**
      * How many tickets did each theatre sell? (same result as ticketsPerTheatre() below, but with toMap)
      */
     public Map<String, Integer> ticketsPerTheatreWithToMap() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.toMap(Production::theatre,
+                        Production::ticketsSold,
+//                        (oldVal, newVal) -> oldVal + newVal));
+                        Integer::sum));
     }
 
     // =====================================================================
@@ -62,14 +73,16 @@ public class TheatreService {
      * e.g. {Burgtheater=[Hamlet, Der Talisman, Maria Stuart], Volksoper=[...], ...}
      */
     public Map<String, List<Production>> productionsByTheatre() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.groupingBy(Production::theatre));
     }
 
     /**
      * All productions, grouped by their genre.
      */
     public Map<Genre, List<Production>> productionsByGenre() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.groupingBy(Production::genre));
     }
 
     // =====================================================================
@@ -81,21 +94,27 @@ public class TheatreService {
      * How many productions does each theatre stage?
      */
     public Map<String, Long> productionCountPerTheatre() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.groupingBy(Production::theatre,
+                        Collectors.counting()));
     }
 
     /**
      * How many tickets did each theatre sell?
      */
     public Map<String, Integer> ticketsPerTheatre() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.groupingBy(Production::theatre,
+                        Collectors.summingInt(Production::ticketsSold)));
     }
 
     /**
      * What is the average running time (in minutes) per genre?
      */
     public Map<Genre, Double> averageDurationPerGenre() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.groupingBy(Production::genre,
+                        Collectors.averagingInt(Production::durationMinutes)));
     }
 
     /**
@@ -103,14 +122,36 @@ public class TheatreService {
      * e.g. {Burgtheater=[Hamlet, Der Talisman, Maria Stuart], ...}
      */
     public Map<String, List<String>> titlesPerTheatre() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.groupingBy(Production::theatre,
+                        Collectors.mapping(Production::title, Collectors.toList())));
     }
 
     /**
      * The bestseller of each theatre.
      */
     public Map<String, Optional<Production>> bestsellerPerTheatre() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.groupingBy(Production::theatre,
+                        Collectors.maxBy(Comparator.comparingInt(Production::ticketsSold))));
+    }
+
+    /**
+     * The running time of the shortest and the longest production of each theatre.
+     * e.g. {Burgtheater=DurationRange[shortestMinutes=95, longestMinutes=180], ...}
+     * <p>
+     * summarizingInt computes count, sum, min, max and average in ONE pass (IntSummaryStatistics).
+     * collectingAndThen adds an extra "finish" step: we only keep min and max.
+     */
+    public Map<String, DurationRange> longestAndShortestProductionsPerTheatre() {
+        return productions.stream()
+                .collect(
+                        Collectors.groupingBy(Production::theatre,
+                                Collectors.collectingAndThen(
+                                        Collectors.summarizingInt(Production::durationMinutes),
+                                        stats -> new DurationRange(stats.getMin(), stats.getMax())
+                                ))
+                );
     }
 
     // =====================================================================
@@ -121,7 +162,9 @@ public class TheatreService {
      * Splits the productions into long ones (key true) and short ones (key false).
      */
     public Map<Boolean, List<Production>> partitionByLength() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+//                .collect(Collectors.partitioningBy((a) -> a.durationMinutes() > 100));
+                .collect(Collectors.partitioningBy(Production::isLong));
     }
 
     // =====================================================================
@@ -132,20 +175,29 @@ public class TheatreService {
      * How many productions are hits, i.e. sold at least 1000 tickets (key true), how many aren't (key false)?
      */
     public Map<Boolean, Long> countHits() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.partitioningBy(
+                        p -> p.ticketsSold() >= 1000,
+                        Collectors.counting()));
     }
 
     /**
      * How many tickets did the long (key true) and the short (key false) productions sell?
      */
     public Map<Boolean, Integer> ticketsByLength() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.partitioningBy(
+                        Production::isLong,
+                        Collectors.summingInt(Production::ticketsSold)));
     }
 
     /**
      * The titles of the long (key true) and the short (key false) productions.
      */
     public Map<Boolean, List<String>> titlesByLength() {
-        throw new UnsupportedOperationException("TODO: live-code");
+        return productions.stream()
+                .collect(Collectors.partitioningBy(
+                        Production::isLong,
+                        Collectors.mapping(Production::title, Collectors.toList())));
     }
 }
