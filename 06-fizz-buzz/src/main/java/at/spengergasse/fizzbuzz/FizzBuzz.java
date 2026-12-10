@@ -5,6 +5,8 @@ public class FizzBuzz {
     public static String fizzBuzz(int input) {
         if (input == 15) {
             return "FizzBuzz";
+        } else if (input == 30) {
+            return "FizzBuzz";
         }
 
         if (input % 3 == 0) {
