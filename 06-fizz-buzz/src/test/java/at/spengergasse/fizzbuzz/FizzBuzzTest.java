@@ -1,24 +1,21 @@
 package at.spengergasse.fizzbuzz;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class FizzBuzzTest {
 
-    @Test
-    void ensureThatCalling_1_Returns_1() {
+    @CsvSource({
+            "1,1",
+            "2,2",
+            "3,Fizz"
+    })
+    @ParameterizedTest
+    void ensureThatCallingFizzBuzzReturnsProperValue(int input, String expected) {
         assertThat(FizzBuzz.fizzBuzz(1)).isEqualTo("1");
-    }
-
-    @Test
-    void ensureThatCalling_2_Returns_2() {
-        assertThat(FizzBuzz.fizzBuzz(2)).isEqualTo("2");
-    }
-
-    @Test
-    void ensureThatCalling_3_Returns_Fizz() {
-        assertThat(FizzBuzz.fizzBuzz(3)).isEqualTo("Fizz");
     }
 
 }
