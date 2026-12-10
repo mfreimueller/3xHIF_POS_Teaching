@@ -11,11 +11,12 @@ class FizzBuzzTest {
     @CsvSource({
             "1,1",
             "2,2",
-            "3,Fizz"
+            "3,Fizz",
+            "6,Fizz"
     })
     @ParameterizedTest
     void ensureThatCallingFizzBuzzReturnsProperValue(int input, String expected) {
-        assertThat(FizzBuzz.fizzBuzz(1)).isEqualTo("1");
+        assertThat(FizzBuzz.fizzBuzz(input)).isEqualTo(expected);
     }
 
 }
