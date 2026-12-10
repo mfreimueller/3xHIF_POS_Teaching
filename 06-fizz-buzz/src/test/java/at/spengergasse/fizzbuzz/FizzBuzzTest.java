@@ -14,7 +14,8 @@ class FizzBuzzTest {
             "3,Fizz",
             "6,Fizz",
             "5,Buzz",
-            "10,Buzz"
+            "10,Buzz",
+            "15,FizzBuzz"
     })
     @ParameterizedTest
     void ensureThatCallingFizzBuzzReturnsProperValue(int input, String expected) {
