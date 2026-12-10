@@ -8,7 +8,7 @@ class FizzBuzzTest {
 
     @Test
     void ensureThatCalling_1_Returns_1() {
-        assertThat(FizzBuzz.fizzBuzz(1)).isEqualTo(1);
+        assertThat(FizzBuzz.fizzBuzz(1)).isEqualTo("1");
     }
 
 }
