@@ -23,3 +23,5 @@ include("03a-jackson-databind")
 include("04-space-mission")
 include("04-space-mission")
 include("05-streams-collectors")
+
+include("06-fizz-buzz")
