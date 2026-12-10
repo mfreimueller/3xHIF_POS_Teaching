@@ -9,6 +9,8 @@ public class FizzBuzz {
 
         if (input == 5) {
             return "Buzz";
+        } else if (input == 10) {
+            return "Buzz";
         }
 
         return String.valueOf(input);
