@@ -11,4 +11,9 @@ class FizzBuzzTest {
         assertThat(FizzBuzz.fizzBuzz(1)).isEqualTo("1");
     }
 
+    @Test
+    void ensureThatCalling_2_Returns_2() {
+        assertThat(FizzBuzz.fizzBuzz(2)).isEqualTo("2");
+    }
+
 }
